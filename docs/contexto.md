@@ -163,4 +163,4 @@ Primera versión completa subida a `main`:
 - El repo es público: el código no tiene contraseñas; la anon key es pública por diseño y los datos los protege RLS. Este archivo sí muestra montos y los últimos dígitos de las tarjetas; si John prefiere, puede poner el repo privado (Cloudflare Pages funciona igual).
 
 ### Nombres editables (9-dic-2026)
-Cada usuario cambia su propio nombre con el botón "Nombre ✎" del encabezado (solo `perfiles.nombre`; RLS + `grant update (nombre)`). Si ya corriste `schema.sql`, corre `supabase/cambiar_nombres.sql` una vez. El texto "X ya la pagó" usa el nombre del administrador.
+Cada usuario cambia su propio nombre con el botón "Nombre ✎" del encabezado (solo `perfiles.nombre`; RLS + `grant update (nombre)`). Si ya corriste `schema.sql`, corre `supabase/cambiar_nombres.sql` una vez. La etiqueta de cuotas ya pagadas dice "Pagada al banco".

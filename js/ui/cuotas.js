@@ -42,7 +42,7 @@ export function render(el, ctx) {
               <b>${esc(etiquetaCuota(p.q))}</b>
               <span>${fmtFecha(p.q.fecha)} ${barraMitades(p.q, ctx)}</span>
               <span class="chips">
-                ${p.q.pagada_banco ? `<span class="chip">${esc(ctx.admin.nombre)} ya la pagó</span>` : ''}
+                ${p.q.pagada_banco ? `<span class="chip">Pagada al banco</span>` : ''}
                 ${p.q.fecha <= hoy ? '<span class="chip rojo">Vencida</span>' : ''}
                 ${p.estado === 'ajuste' ? '<span class="chip">Ajuste por cambio de tasa</span>' : ''}
               </span>
