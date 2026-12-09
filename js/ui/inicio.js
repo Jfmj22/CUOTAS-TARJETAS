@@ -22,7 +22,7 @@ function tarjetaResumen(p, ctx, titulo) {
           <small>Próxima a cubrir</small><br>
           <b>${esc(etiquetaCuota(prox.q))}</b> — ${fmtFecha(prox.q.fecha)}<br>
           ${prox.estado === 'ajuste' ? 'Ajuste pendiente' : 'Su mitad'}: <b>${fmt(prox.falta)}</b>
-          ${prox.q.pagada_banco ? `<span class="chip">${esc(ctx.admin.nombre)} ya la pagó</span>` : ''}
+          ${prox.q.pagada_banco ? `<span class="chip">Pagada al banco</span>` : ''}
         </p>` : '<p class="estado ok">¡Todas las cuotas cubiertas!</p>'}
     </section>`;
 }
