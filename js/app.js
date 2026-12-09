@@ -10,10 +10,10 @@ import * as creditos from './ui/creditos.js';
 import * as movimientos from './ui/movimientos.js';
 
 const VISTAS = {
-  inicio: { titulo: 'Inicio', mod: inicio },
-  cuotas: { titulo: 'Cuotas', mod: cuotas },
-  creditos: { titulo: 'Créditos', mod: creditos },
-  movimientos: { titulo: 'Movimientos', mod: movimientos },
+  inicio: { ico: '🏠', titulo: 'Inicio', mod: inicio },
+  cuotas: { ico: '✅', titulo: 'Cuotas', mod: cuotas },
+  creditos: { ico: '💳', titulo: 'Créditos', mod: creditos },
+  movimientos: { ico: '📒', titulo: 'Movimientos', mod: movimientos },
 };
 
 const raiz = document.getElementById('app');
@@ -86,7 +86,8 @@ function pintar() {
     </header>
     <main id="vista"></main>
     <nav class="menu">
-      ${Object.entries(VISTAS).map(([k, x]) => `<a href="#${k}" class="${k === v ? 'activa' : ''}">${x.titulo}</a>`).join('')}
+      <div class="menu-marca">Cuotas<br>compartidas</div>
+      ${Object.entries(VISTAS).map(([k, x]) => `<a href="#${k}" class="${k === v ? 'activa' : ''}"><span class="ico">${x.ico}</span>${x.titulo}</a>`).join('')}
     </nav>`;
   raiz.querySelector('#b-nombre').addEventListener('click', async () => {
     const r = await modal({ titulo: 'Mi nombre', html: `<label>Nombre <input id="n-nombre" maxlength="30" value="${esc(ctx.yo.nombre)}"></label>` });
