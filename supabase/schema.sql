@@ -77,6 +77,12 @@ create policy "leer cuotas"     on public.cuotas     for select to authenticated
 create policy "leer envios"     on public.envios     for select to authenticated using (true);
 create policy "leer coberturas" on public.coberturas for select to authenticated using (true);
 
+-- Cada quien puede cambiar SOLO su propio nombre (no es_admin)
+revoke update on public.perfiles from authenticated;
+grant update (nombre) on public.perfiles to authenticated;
+create policy "editar mi nombre" on public.perfiles for update to authenticated
+  using (id = auth.uid()) with check (id = auth.uid());
+
 -- Solo John cambia créditos y cuotas (tasas, fechas, pagada al banco)
 create policy "admin edita creditos" on public.creditos for all to authenticated
   using (public.es_admin()) with check (public.es_admin());

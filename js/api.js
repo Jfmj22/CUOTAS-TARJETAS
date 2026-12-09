@@ -36,3 +36,7 @@ export async function actualizarFechas(lista) {
   await Promise.all(lista.map(({ id, fecha }) =>
     sb.from('cuotas').update({ fecha }).eq('id', id).then(revisar)));
 }
+
+// ---- Cada usuario cambia su propio nombre ----
+export const cambiarMiNombre = (id, nombre) =>
+  sb.from('perfiles').update({ nombre }).eq('id', id).then(revisar);

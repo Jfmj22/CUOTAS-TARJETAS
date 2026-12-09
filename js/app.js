@@ -1,9 +1,9 @@
 // Arranque, sesión y navegación entre pantallas
 import { sb } from './supabase.js';
 import { iniciarSesion, cerrarSesion, sesionActual } from './auth.js';
-import { cargarTodo } from './api.js';
+import { cargarTodo, cambiarMiNombre } from './api.js';
 import { construirCuotas, indexarCoberturas, estadoMitad, resumenDe } from './calculos.js';
-import { esc, aviso } from './ui/comun.js';
+import { esc, aviso, modal } from './ui/comun.js';
 import * as inicio from './ui/inicio.js';
 import * as cuotas from './ui/cuotas.js';
 import * as creditos from './ui/creditos.js';
@@ -24,7 +24,7 @@ function pantallaLogin(error = '') {
     <div class="login">
       <h1>Cuotas compartidas</h1>
       <form id="f-login" class="form tarjeta">
-        <label>Usuario <input name="u" autocomplete="username" placeholder="john o leonel" required></label>
+        <label>Usuario <input name="u" autocomplete="username" placeholder="usuario" required></label>
         <label>Contraseña <input name="c" type="password" autocomplete="current-password" required></label>
         ${error ? `<p class="estado mal">${esc(error)}</p>` : ''}
         <button class="btn" type="submit">Entrar</button>
@@ -55,6 +55,7 @@ async function construirCtx(uid) {
   return {
     datos, yo, personas,
     esAdmin: !!yo.es_admin,
+    admin: personas.find((p) => p.es_admin) || yo,
     otro: personas.find((p) => p.id !== uid) || yo,
     cuotas: lista,
     idx,
@@ -80,12 +81,21 @@ function pintar() {
   raiz.innerHTML = `
     <header class="cabecera">
       <h1>${VISTAS[v].titulo}</h1>
+      <button class="btn-x" id="b-nombre" title="Cambiar mi nombre">${esc(ctx.yo.nombre)} ✎</button>
       <button class="btn-x" id="b-salir" title="Cerrar sesión">Salir</button>
     </header>
     <main id="vista"></main>
     <nav class="menu">
       ${Object.entries(VISTAS).map(([k, x]) => `<a href="#${k}" class="${k === v ? 'activa' : ''}">${x.titulo}</a>`).join('')}
     </nav>`;
+  raiz.querySelector('#b-nombre').addEventListener('click', async () => {
+    const r = await modal({ titulo: 'Mi nombre', html: `<label>Nombre <input id="n-nombre" maxlength="30" value="${esc(ctx.yo.nombre)}"></label>` });
+    if (!r) return;
+    const n = r.querySelector('#n-nombre').value.trim();
+    if (!n || n === ctx.yo.nombre) return;
+    try { await cambiarMiNombre(ctx.yo.id, n); aviso('Nombre actualizado'); await recargar(); }
+    catch (e) { aviso(e.message, 'error'); }
+  });
   raiz.querySelector('#b-salir').addEventListener('click', async () => {
     await cerrarSesion();
     ctx = null;
