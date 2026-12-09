@@ -24,7 +24,7 @@ function pantallaLogin(error = '') {
     <div class="login">
       <h1>Cuotas compartidas</h1>
       <form id="f-login" class="form tarjeta">
-        <label>Usuario <input name="u" autocomplete="username" placeholder="usuario" required></label>
+        <label>Usuario <input name="u" autocomplete="username" placeholder="usuario" value="${esc(localStorage.getItem('cuotas_usuario') || '')}" required></label>
         <label>Contraseña <input name="c" type="password" autocomplete="current-password" required></label>
         ${error ? `<p class="estado mal">${esc(error)}</p>` : ''}
         <button class="btn" type="submit">Entrar</button>
@@ -37,6 +37,7 @@ function pantallaLogin(error = '') {
     f.querySelector('button').disabled = true;
     try {
       await iniciarSesion(fd.get('u'), fd.get('c'));
+      localStorage.setItem('cuotas_usuario', String(fd.get('u')).trim());
       await arrancar();
     } catch (err) {
       pantallaLogin(err.message);

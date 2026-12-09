@@ -1,0 +1,9 @@
+{
+  "name": "Cuotas compartidas",
+  "short_name": "Cuotas",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#1f6f5c",
+  "icons": [{ "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
