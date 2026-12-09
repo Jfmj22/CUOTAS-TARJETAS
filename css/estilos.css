@@ -22,7 +22,7 @@ small { color: var(--gris); }
 .cabecera { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center;
   background: var(--verde); color: #fff; padding: .8rem 1rem; }
 .cabecera h1 { font-size: 1.15rem; margin: 0; }
-.cabecera .btn-x { color: #fff; }
+.cabecera .btn-x { color: #fff; margin-left: .5rem; }
 main { max-width: 760px; margin: 0 auto; padding: 1rem 1rem 5.5rem; }
 .menu { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #fff; border-top: 1px solid var(--borde); z-index: 5; }
 .menu a { flex: 1; text-align: center; padding: .85rem .2rem; color: var(--gris); text-decoration: none; font-size: .85rem; }
