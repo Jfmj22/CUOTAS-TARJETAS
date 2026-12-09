@@ -40,3 +40,12 @@ export async function actualizarFechas(lista) {
 // ---- Cada usuario cambia su propio nombre ----
 export const cambiarMiNombre = (id, nombre) =>
   sb.from('perfiles').update({ nombre }).eq('id', id).then(revisar);
+
+// ---- Personalización (solo admin edita; RLS lo exige) ----
+export const AJUSTES_BASE = { titulo: 'Cuotas compartidas', subtitulo: 'Control de cuotas de tarjetas', icono: '💳' };
+export async function cargarAjustes() {
+  const { data, error } = await sb.from('ajustes').select('*').eq('id', 1).maybeSingle();
+  return error || !data ? AJUSTES_BASE : { ...AJUSTES_BASE, ...data };
+}
+export const guardarAjustes = (a) =>
+  sb.from('ajustes').update({ titulo: a.titulo, subtitulo: a.subtitulo, icono: a.icono }).eq('id', 1).then(revisar);
