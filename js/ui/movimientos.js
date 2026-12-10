@@ -1,6 +1,6 @@
 // Historial de envíos y coberturas de ambos
 import { fmt, fmtFecha, esc, etiquetaCuota, modal, aviso } from './comun.js';
-import { borrarEnvio, borrarCobertura } from '../api.js';
+import { borrarEnvio, borrarCobertura, urlComprobante, borrarComprobante } from '../api.js';
 
 let filtro = 'todos';
 
@@ -9,7 +9,7 @@ export function render(el, ctx) {
   const movs = [
     ...ctx.datos.envios.map((e) => ({
       tipo: 'envio', id: e.id, usuario_id: e.usuario_id, monto: Number(e.monto),
-      fecha: e.fecha, orden: e.creado_en, texto: e.nota ? `Envío · ${e.nota}` : 'Envío',
+      fecha: e.fecha, orden: e.creado_en, comprobante: e.comprobante, texto: e.nota ? `Envío · ${e.nota}` : 'Envío',
     })),
     ...ctx.datos.coberturas.map((c) => ({
       tipo: 'cobertura', id: c.id, usuario_id: c.usuario_id, monto: Number(c.monto),
@@ -38,6 +38,7 @@ export function render(el, ctx) {
             </div>
             <div class="mov-der">
               <b>${m.tipo === 'envio' ? '+' : '−'} ${fmt(m.monto)}</b>
+              ${m.comprobante ? `<button class="btn-x" data-ver="${i}" title="Ver comprobante">📎</button>` : ''}
               ${puedeBorrar(m) ? `<button class="btn-x" data-borrar="${i}" title="Borrar">✕</button>` : ''}
             </div>
           </li>`).join('')}
@@ -47,6 +48,14 @@ export function render(el, ctx) {
 
   el.querySelectorAll('[data-filtro]').forEach((b) => b.addEventListener('click', () => {
     filtro = b.dataset.filtro; render(el, ctx);
+  }));
+  el.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', async () => {
+    const m = movs[Number(b.dataset.ver)];
+    try {
+      const url = await urlComprobante(m.comprobante);
+      modal({ titulo: 'Comprobante', aceptar: null, cancelar: 'Cerrar',
+        html: `<a href="${esc(url)}" target="_blank" rel="noopener"><img class="comp-grande" src="${esc(url)}" alt="Comprobante"></a>` });
+    } catch (e) { aviso(e.message, 'error'); }
   }));
   el.querySelectorAll('[data-borrar]').forEach((b) => b.addEventListener('click', async () => {
     const m = movs[Number(b.dataset.borrar)];
@@ -61,6 +70,7 @@ export function render(el, ctx) {
     if (!ok) return;
     try {
       await (m.tipo === 'envio' ? borrarEnvio(m.id) : borrarCobertura(m.id));
+      if (m.comprobante) await borrarComprobante(m.comprobante);
       aviso('Borrado');
       await ctx.recargar();
     } catch (e) { aviso(e.message, 'error'); }
