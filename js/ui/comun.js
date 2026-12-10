@@ -81,3 +81,14 @@ export async function conCarga(boton, fn) {
   catch (e) { aviso(e.message || 'Error', 'error'); }
   finally { boton.disabled = false; boton.textContent = txt; }
 }
+
+/** Reduce la foto (lado mayor 1600 px, JPEG 80 %) para que pese poco. */
+export async function comprimirImagen(archivo, max = 1600, calidad = 0.8) {
+  const bmp = await createImageBitmap(archivo);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error('No se pudo leer la imagen'))), 'image/jpeg', calidad));
+}

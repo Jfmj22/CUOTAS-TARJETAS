@@ -1,6 +1,6 @@
-import { fmt, fmtFecha, esc, etiquetaCuota, leerMonto, aviso, conCarga, barraMitades } from './comun.js';
+import { fmt, fmtFecha, esc, etiquetaCuota, leerMonto, aviso, conCarga, barraMitades, comprimirImagen } from './comun.js';
 import { hoyISO, totalesCredito } from '../calculos.js';
-import { crearEnvio } from '../api.js';
+import { crearEnvio, subirComprobante } from '../api.js';
 
 function tarjetaResumen(p, ctx, titulo) {
   const r = ctx.resumen(p.id);
@@ -70,6 +70,16 @@ export function render(el, ctx) {
         <label>Monto <input name="monto" inputmode="numeric" placeholder="500.000" required></label>
         <label>Fecha <input name="fecha" type="date" value="${hoyISO()}" required></label>
         <label>Nota (opcional) <input name="nota" maxlength="120" placeholder="Ej: transferencia Nequi"></label>
+        <div class="comprobante">
+          <small>Comprobante de pago (opcional)</small>
+          <div class="comp-botones">
+            <button type="button" class="btn btn-sec btn-peq" id="b-cam">📷 Tomar foto</button>
+            <button type="button" class="btn btn-sec btn-peq" id="b-gal">🖼️ Subir imagen</button>
+          </div>
+          <input type="file" id="f-cam" accept="image/*" capture="environment" hidden>
+          <input type="file" id="f-gal" accept="image/*" hidden>
+          <div id="comp-prev"></div>
+        </div>
         <button class="btn" type="submit">Guardar envío</button>
       </form>
     </section>
@@ -88,6 +98,20 @@ export function render(el, ctx) {
   `;
 
   const form = el.querySelector('#f-envio');
+  let foto = null;
+  const prev = el.querySelector('#comp-prev');
+  const elegir = (e) => {
+    foto = e.target.files[0] || null;
+    e.target.value = '';
+    prev.innerHTML = foto
+      ? `<div class="comp-prev"><img src="${URL.createObjectURL(foto)}" alt="Comprobante"><button type="button" class="btn-x" id="b-quitar">✕ Quitar</button></div>`
+      : '';
+    prev.querySelector('#b-quitar')?.addEventListener('click', () => { foto = null; prev.innerHTML = ''; });
+  };
+  el.querySelector('#f-cam').addEventListener('change', elegir);
+  el.querySelector('#f-gal').addEventListener('change', elegir);
+  el.querySelector('#b-cam').addEventListener('click', () => el.querySelector('#f-cam').click());
+  el.querySelector('#b-gal').addEventListener('click', () => el.querySelector('#f-gal').click());
   form.addEventListener('input', (e) => {
     if (e.target.name !== 'monto') return;
     const n = leerMonto(e.target.value);
@@ -99,8 +123,11 @@ export function render(el, ctx) {
     const monto = leerMonto(fd.get('monto'));
     if (!monto || monto <= 0) return aviso('Escribe un monto válido', 'error');
     conCarga(form.querySelector('button'), async () => {
+      const uid = fd.get('usuario') || yo.id;
+      const comprobante = foto ? await subirComprobante(uid, await comprimirImagen(foto)) : null;
       await crearEnvio({
-        usuario_id: fd.get('usuario') || yo.id,
+        comprobante,
+        usuario_id: uid,
         monto,
         fecha: fd.get('fecha'),
         nota: fd.get('nota')?.trim() || null,
