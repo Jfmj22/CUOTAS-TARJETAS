@@ -154,3 +154,12 @@ main { max-width: 760px; margin: 0 auto; padding: 1rem 1rem 5.5rem; }
 .comp-grande { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; }
 
 .bloq { color: var(--gris); font-size: .75rem; text-align: right; display: block; max-width: 9rem; }
+
+/* Llave de transferencia */
+.cab-llave { display: flex; align-items: center; gap: .4rem; background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 99px; padding: .4rem .8rem; font: inherit; font-size: .85rem; cursor: pointer; }
+.cab-llave .llave-txt { display: none; }
+.llave-grande { font-size: 1.6rem; font-weight: 800; letter-spacing: .05em; text-align: center; margin: .2rem 0 .6rem; }
+@media (min-width: 900px) {
+  .cab-llave { background: var(--verde-claro); color: var(--verde); }
+  .cab-llave .llave-txt { display: inline; }
+}

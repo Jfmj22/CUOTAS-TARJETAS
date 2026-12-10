@@ -100,6 +100,7 @@ function pintar() {
       <header class="cabecera">
         <span class="cab-ico">${esc(a.icono)}</span>
         <div class="cab-tit"><h1>${VISTAS[v].titulo}</h1><small>${esc(a.titulo)}</small></div>
+        ${a.llave ? `<button class="cab-llave" data-acc="llave" title="Llave para transferir"><span>🔑</span><span class="llave-txt">Llave <b>${esc(a.llave)}</b></span></button>` : ''}
         <div class="cab-acciones">
           ${ctx.esAdmin ? '<button class="btn-x" data-acc="personalizar" title="Personalizar">🎨</button>' : ''}
           <button class="btn-x" data-acc="nombre">${esc(ctx.yo.nombre)} ✎</button>
@@ -109,6 +110,16 @@ function pintar() {
       <main id="vista"></main>
     </div>`;
   const acciones = {};
+  acciones.llave = async () => {
+    const r = await modal({
+      titulo: 'Llave para transferir',
+      aceptar: 'Copiar llave', cancelar: 'Cerrar',
+      html: `<p class="llave-grande">${esc(a.llave)}</p><p>A nombre de <b>${esc(a.titular || ctx.admin.nombre)}</b></p>`,
+    });
+    if (!r) return;
+    try { await navigator.clipboard.writeText(a.llave); aviso('Llave copiada'); }
+    catch { aviso('No se pudo copiar; cópiala a mano', 'error'); }
+  };
   acciones.nombre = async () => {
     const r = await modal({ titulo: 'Mi nombre', html: `<label>Nombre <input id="n-nombre" maxlength="30" value="${esc(ctx.yo.nombre)}"></label>` });
     if (!r) return;
@@ -124,6 +135,8 @@ function pintar() {
         <label>Ícono (un emoji) <input id="p-ico" maxlength="4" value="${esc(a.icono)}"></label>
         <label>Título <input id="p-tit" maxlength="40" value="${esc(a.titulo)}"></label>
         <label>Subtítulo <input id="p-sub" maxlength="60" value="${esc(a.subtitulo)}"></label>
+        <label>Llave para transferir <input id="p-llave" maxlength="40" value="${esc(a.llave)}"></label>
+        <label>A nombre de <input id="p-titular" maxlength="60" value="${esc(a.titular)}"></label>
       </div>`,
     });
     if (!r) return;
@@ -131,9 +144,11 @@ function pintar() {
       icono: r.querySelector('#p-ico').value.trim() || a.icono,
       titulo: r.querySelector('#p-tit').value.trim() || a.titulo,
       subtitulo: r.querySelector('#p-sub').value.trim(),
+      llave: r.querySelector('#p-llave').value.trim(),
+      titular: r.querySelector('#p-titular').value.trim(),
     };
     try { await guardarAjustes(nuevo); aviso('Guardado'); await recargar(); }
-    catch (e) { aviso('No se pudo guardar. ¿Corriste supabase/ajustes.sql?', 'error'); }
+    catch (e) { aviso('No se pudo guardar. ¿Corriste supabase/ajustes.sql y llave.sql?', 'error'); }
   };
   acciones.salir = async () => {
     await cerrarSesion();
