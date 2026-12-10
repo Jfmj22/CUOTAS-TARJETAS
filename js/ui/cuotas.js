@@ -14,7 +14,15 @@ export function render(el, ctx) {
   const quien = ctx.personas.find((p) => p.id === persona);
   const r = ctx.resumen(quien.id);
   const hoy = hoyISO();
-  const lista = r.pendientes.slice(0, mostrar);
+  // Solo se pueden cubrir las cuotas vencidas y la siguiente de cada crédito (no las futuras lejanas)
+  const vistos = new Set();
+  const cub = r.pendientes.filter((p) => {
+    const primera = !vistos.has(p.q.credito_id);
+    vistos.add(p.q.credito_id);
+    return primera || p.q.fecha <= hoy;
+  });
+  const futuras = r.pendientes.length - cub.length;
+  const lista = cub.slice(0, mostrar);
 
   el.innerHTML = `
     <section class="tarjeta">
@@ -24,10 +32,10 @@ export function render(el, ctx) {
         </div>` : ''}
       <div class="cifras">
         <div><small>Saldo disponible${quien.id !== ctx.yo.id ? ` de ${esc(quien.nombre)}` : ''}</small><b class="grande">${fmt(r.saldo)}</b></div>
-        <div><small>Mitades pendientes</small><b>${r.pendientes.length}</b></div>
+        <div><small>Por cubrir ahora</small><b>${cub.length}</b></div>
       </div>
-      <button class="btn" id="b-repartir" ${r.saldo < 1 || !r.pendientes.length ? 'disabled' : ''}>Repartir ${quien.id === ctx.yo.id ? 'mi' : 'su'} saldo</button>
-      <p class="ayuda">Cubre las cuotas en orden hasta donde alcance el saldo. También puedes cubrirlas una por una.</p>
+      <button class="btn" id="b-repartir" ${r.saldo < 1 || !cub.length ? 'disabled' : ''}>Repartir ${quien.id === ctx.yo.id ? 'mi' : 'su'} saldo</button>
+      <p class="ayuda">Cubre las cuotas en orden hasta donde alcance el saldo. También puedes cubrirlas una por una.${futuras ? ` Las ${futuras} cuotas futuras se habilitan a medida que se cubren las anteriores.` : ''}</p>
     </section>
 
     <section class="tarjeta">
@@ -56,7 +64,7 @@ export function render(el, ctx) {
           </li>`;
         }).join('')}
       </ul>
-      ${r.pendientes.length > mostrar ? '<button class="btn btn-sec" id="b-mas">Ver más</button>' : ''}`}
+      ${cub.length > mostrar ? '<button class="btn btn-sec" id="b-mas">Ver más</button>' : ''}`}
     </section>
   `;
 
@@ -75,7 +83,7 @@ export function render(el, ctx) {
   }));
 
   el.querySelector('#b-repartir')?.addEventListener('click', async (e) => {
-    const plan = repartir(r.saldo, r.pendientes);
+    const plan = repartir(r.saldo, cub);
     if (!plan.cubrir.length) {
       const p = plan.paradaEn;
       return modal({
