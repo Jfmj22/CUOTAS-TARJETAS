@@ -14,15 +14,14 @@ export function render(el, ctx) {
   const quien = ctx.personas.find((p) => p.id === persona);
   const r = ctx.resumen(quien.id);
   const hoy = hoyISO();
-  // Solo se pueden cubrir las cuotas vencidas y la siguiente de cada crédito (no las futuras lejanas)
-  const vistos = new Set();
-  const cub = r.pendientes.filter((p) => {
-    const primera = !vistos.has(p.q.credito_id);
-    vistos.add(p.q.credito_id);
-    return primera || p.q.fecha <= hoy;
+  // Se puede cubrir: lo vencido y la próxima cuota por fecha de cada crédito (la segunda hacia adelante no)
+  const proxima = new Map();
+  [...ctx.cuotas].sort((x, y) => x.fecha.localeCompare(y.fecha)).forEach((q) => {
+    if (q.fecha > hoy && !proxima.has(q.credito_id)) proxima.set(q.credito_id, q.id);
   });
-  const futuras = r.pendientes.length - cub.length;
-  const lista = cub.slice(0, mostrar);
+  const habilitada = (q) => q.fecha <= hoy || proxima.get(q.credito_id) === q.id;
+  const cub = r.pendientes.filter((p) => habilitada(p.q));
+  const lista = r.pendientes.slice(0, mostrar);
 
   el.innerHTML = `
     <section class="tarjeta">
@@ -32,10 +31,10 @@ export function render(el, ctx) {
         </div>` : ''}
       <div class="cifras">
         <div><small>Saldo disponible${quien.id !== ctx.yo.id ? ` de ${esc(quien.nombre)}` : ''}</small><b class="grande">${fmt(r.saldo)}</b></div>
-        <div><small>Por cubrir ahora</small><b>${cub.length}</b></div>
+        <div><small>Mitades pendientes</small><b>${r.pendientes.length}</b></div>
       </div>
       <button class="btn" id="b-repartir" ${r.saldo < 1 || !cub.length ? 'disabled' : ''}>Repartir ${quien.id === ctx.yo.id ? 'mi' : 'su'} saldo</button>
-      <p class="ayuda">Cubre las cuotas en orden hasta donde alcance el saldo. También puedes cubrirlas una por una.${futuras ? ` Las ${futuras} cuotas futuras se habilitan a medida que se cubren las anteriores.` : ''}</p>
+      <p class="ayuda">Cubre las cuotas en orden hasta donde alcance el saldo. También puedes cubrirlas una por una. Solo se pueden cubrir las vencidas y la próxima de cada crédito.</p>
     </section>
 
     <section class="tarjeta">
@@ -57,9 +56,11 @@ export function render(el, ctx) {
             </div>
             <div class="cuota-accion">
               <b>${fmt(p.falta)}</b>
-              ${alcanza
-                ? `<button class="btn btn-peq" data-cubrir="${i}">Cubrir</button>`
-                : `<small class="falta">Te faltan ${fmt(p.falta - r.saldo)}</small>`}
+              ${!habilitada(p.q)
+                ? `<small class="bloq">🔒 Aún no (se habilita en su fecha)</small>`
+                : alcanza
+                  ? `<button class="btn btn-peq" data-cubrir="${i}">Cubrir</button>`
+                  : `<small class="falta">Te faltan ${fmt(p.falta - r.saldo)}</small>`}
             </div>
           </li>`;
         }).join('')}
